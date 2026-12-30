@@ -4,44 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="/admin.webmanifest">
+<link rel="icon" href="/admin-icon-192.png">
+<link rel="apple-touch-icon" href="/admin-icon-192.png">
+<meta name="theme-color" content="#000000">
 <title>Reinblacks Creativz Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:#000;color:#fff;font:16px 'DM Sans',sans-serif;padding:24px;max-width:480px;margin-inline:auto}
-h1{font:2.4rem 'Bebas Neue',sans-serif;letter-spacing:.03em;margin:0 0 4px;border-bottom:4px solid #E50914}
-p{color:#aaa}
-input,button{width:100%;padding:14px;margin-top:10px;border-radius:4px;border:1px solid #333;background:#141414;color:#fff;font:inherit}
-button{background:#E50914;border:0;font-weight:600}
-dl{margin:0}
-div.row{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #222;padding:12px 0}
-dd{margin:0;font:2.2rem 'Bebas Neue',sans-serif}
+body{margin:0 auto;max-width:480px;padding:20px;background:#000;color:#fff;font:16px 'DM Sans',sans-serif;border-top:6px solid #E50914}
+h1{font:2.3rem 'Bebas Neue',sans-serif;letter-spacing:.03em;margin:0}
+h1 span{color:#E50914}
+h2{font-size:1.15rem;margin:0 0 12px}
+p{color:#aaa;margin:6px 0 14px}
+header{display:flex;justify-content:space-between;align-items:center}
+header a{width:44px;height:44px;border-radius:50%;background:#E50914;color:#fff;text-decoration:none;font-size:1.6rem;display:grid;place-items:center}
+input,button{font:inherit;color:#fff;background:#141414;border:1px solid #333;border-radius:12px;padding:12px}
+input,.wide{width:100%;margin-top:10px}
+button.on,#in{background:#E50914;border-color:#E50914;font-weight:600}
+nav{display:flex;gap:8px;margin-bottom:14px}
+nav button{flex:1;padding:14px 2px;font-size:.9rem}
+.box{background:#0d0d0d;border:1px solid #262626;border-radius:16px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#181818;border-radius:14px;border-left:5px solid #E50914;padding:14px}
+.card:nth-child(4n+1),.card:nth-child(4n+2){border-left-color:#fff}
+.card b{display:block;font:400 2.4rem 'Bebas Neue',sans-serif}
+.card small{color:#aaa}
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #262626;border-radius:12px;overflow:hidden}
+th{background:#E50914;text-align:left}
+th,td{padding:11px;border-bottom:1px solid #262626}
+th+th,td+td{text-align:right}
+.seg{display:flex;gap:10px;margin-bottom:12px}
+.seg button{flex:1}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<h1>Reinblacks Admin</h1>
+<header><h1><span>Reinblacks</span> Admin</h1><a href="/" aria-label="Exit admin">×</a></header>
 <p id="msg" role="status">Sign in with your admin email.</p>
 <div id="login">
 <input id="email" type="email" placeholder="Admin email" autocomplete="email">
 <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
-<button id="in">Sign in</button>
+<button id="in" class="wide">Sign in</button>
 </div>
 <div id="app" hidden>
-<dl id="stats"></dl>
-<h2>Where visitors came from (30 days)</h2>
-<dl id="sources"></dl>
-<h2>Most watched (30 days)</h2>
-<dl id="videos"></dl>
-<button id="refresh">Refresh</button>
-<button id="out">Sign out</button>
+<nav>
+<button data-t="overview" class="on">Overview</button>
+<button data-t="sources">Sources</button>
+<button data-t="videos">Videos</button>
+<button data-t="growth">Growth</button>
+</nav>
+<section id="overview" class="box"><div class="grid" id="stats"></div></section>
+<section id="sources" class="box" hidden><h2>Where visitors came from (30 days)</h2><div id="srcT"></div></section>
+<section id="videos" class="box" hidden><h2>Most watched (30 days)</h2><div id="vidT"></div></section>
+<section id="growth" class="box" hidden><h2>Growth</h2><p>Visitors compared with the period before. The newest period is still running.</p>
+<div class="seg"><button data-u="week" class="on">Weekly</button><button data-u="month">Monthly</button></div><div id="groT"></div></section>
+<button id="refresh" class="wide">Refresh</button>
+<button id="out" class="wide">Sign out</button>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
 var sb=supabase.createClient('https://iomubnifjzouuwdggghi.supabase.co','sb_publishable_Mu4kHYddro0cfwADxz7uHg_maYZ5JF7');
-var names={live:'Live now',day:'Visitors, last 24 hours',week:'Visitors, last 7 days',month:'Visitors, last 30 days',visitors:'All visitors',visits:'All visits'};
+var names={live:'Live now',day:'Last 24 hours',week:'Last 7 days',month:'Last 30 days',visitors:'All visitors',visits:'All visits'};
+var unit='week';
+var esc=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')};
+function table(heads,rows,empty){
+  if(!rows.length)return '<p>'+empty+'</p>';
+  return '<table><tr>'+heads.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table>';
+}
+async function growth(){
+  var r=await sb.rpc('admin_growth',{p_unit:unit});
+  if(r.error){$('groT').innerHTML='<p>'+esc(r.error.message)+'</p>';return}
+  var d=r.data||[];
+  $('groT').innerHTML=table(['Starting','Visitors','vs before'],d.map(function(x,i){
+    var p=d[i+1], diff=p?x.visitors-p.visitors:null;
+    return [x.start,x.visitors,diff===null?'–':(diff>0?'▲ +':diff<0?'▼ ':'')+diff];
+  }),'No visits yet.');
+}
 async function load(){
   var s=(await sb.auth.getSession()).data.session;
   $('login').hidden=!!s; $('app').hidden=!s;
@@ -50,13 +91,18 @@ async function load(){
   if(r.error){$('msg').textContent='Could not load: '+r.error.message;return}
   try{localStorage.setItem('rc_admin','1')}catch(e){}
   $('msg').textContent='Signed in as '+s.user.email;
-  $('stats').innerHTML=Object.keys(names).map(function(k){return '<div class="row"><dt>'+names[k]+'</dt><dd>'+Number(r.data[k])+'</dd></div>'}).join('');
+  $('stats').innerHTML=Object.keys(names).map(function(k){return '<div class="card"><b>'+Number(r.data[k])+'</b><small>'+names[k]+'</small></div>'}).join('');
   var src=r.data.sources||{};
-  $('sources').innerHTML=Object.keys(src).sort(function(x,y){return src[y]-src[x]}).map(function(k){return '<div class="row"><dt>'+k.replace(/[<>&]/g,'')+'</dt><dd>'+Number(src[k])+'</dd></div>'}).join('')||'<p>No visits yet.</p>';
+  $('srcT').innerHTML=table(['Source','Visitors'],Object.keys(src).sort(function(a,b){return src[b]-src[a]}).map(function(k){return [k,src[k]]}),'No visits yet.');
   var v=await sb.rpc('admin_views');
-  var esc=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')};
-  $('videos').innerHTML=v.error?'<p>'+esc(v.error.message)+'</p>':(v.data||[]).map(function(x){return '<div class="row"><dt>'+esc(x.title)+'</dt><dd>'+Number(x.plays)+'</dd></div>'}).join('')||'<p>No plays yet.</p>';
+  $('vidT').innerHTML=v.error?'<p>'+esc(v.error.message)+'</p>':table(['Video','Plays'],(v.data||[]).map(function(x){return [x.title,x.plays]}),'No plays yet.');
+  growth();
 }
+function pick(btn){btn.parentNode.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b===btn)})}
+document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){
+  pick(b); ['overview','sources','videos','growth'].forEach(function(t){$(t).hidden=t!==b.dataset.t});
+}});
+document.querySelectorAll('[data-u]').forEach(function(b){b.onclick=function(){pick(b);unit=b.dataset.u;growth()}});
 $('in').onclick=async function(){
   var r=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
   if(r.error){$('msg').textContent=r.error.message;return}
