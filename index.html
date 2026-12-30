@@ -2181,6 +2181,7 @@
             }
 
             function createCustomPlayer(container, videoId, opts) {
+                if (window.rcView) window.rcView(videoId, opts && opts.title);
                 opts = opts || {};
                 const uid = 'cp' + Math.random().toString(36).slice(2, 9);
                 container.innerHTML = `
@@ -3151,11 +3152,26 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
     var id=function(){return crypto.randomUUID()};
     var v=localStorage.getItem('rc_vid')||id(); localStorage.setItem('rc_vid',v);
     var s=sessionStorage.getItem('rc_sid')||id(); sessionStorage.setItem('rc_sid',s);
+    var src=sessionStorage.getItem('rc_src');
+    if(!src){
+      var q=new URLSearchParams(location.search);
+      var ref=''; try{ref=new URL(document.referrer).hostname}catch(e){}
+      if(ref===location.hostname)ref='';
+      var list=[['TikTok',/tiktok|musical_ly|bytedance/i],['Instagram',/instagram/i],['Facebook',/facebook|FBAN|FBAV/i],['WhatsApp',/whatsapp/i],['YouTube',/youtube|youtu\.be/i],['X',/twitter|(^| )t\.co( |$)/i],['Google',/google\./i]];
+      var named=q.get('from')||q.get('utm_source');
+      var tag=(named||'')+' '+ref;
+      var match=function(t){for(var i=0;i<list.length;i++)if(list[i][1].test(t)||(t.trim().toLowerCase()===list[i][0].toLowerCase()))return list[i][0]};
+      src=(named&&match(named))||(ref&&match(ref))||match(navigator.userAgent)||(tag.trim()?'Other':'Direct or unknown');
+      sessionStorage.setItem('rc_src',src);
+    }
     var ping=function(){
       if(document.hidden)return;
-      fetch('https://iomubnifjzouuwdggghi.supabase.co/rest/v1/rpc/track_visit',{method:'POST',headers:{apikey:'sb_publishable_Mu4kHYddro0cfwADxz7uHg_maYZ5JF7','Content-Type':'application/json'},body:JSON.stringify({p_visitor:v,p_session:s})}).catch(function(){});
+      fetch('https://iomubnifjzouuwdggghi.supabase.co/rest/v1/rpc/track_visit',{method:'POST',headers:{apikey:'sb_publishable_Mu4kHYddro0cfwADxz7uHg_maYZ5JF7','Content-Type':'application/json'},body:JSON.stringify({p_visitor:v,p_session:s,p_source:src})}).catch(function(){});
     };
     ping(); setInterval(ping,60000);
+    window.rcView=function(video,title){
+      fetch('https://iomubnifjzouuwdggghi.supabase.co/rest/v1/rpc/track_view',{method:'POST',headers:{apikey:'sb_publishable_Mu4kHYddro0cfwADxz7uHg_maYZ5JF7','Content-Type':'application/json'},body:JSON.stringify({p_session:s,p_video:video,p_title:title||video})}).catch(function(){});
+    };
   }catch(e){}
 })();
 </script>

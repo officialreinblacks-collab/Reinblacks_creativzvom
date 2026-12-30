@@ -30,6 +30,10 @@ dd{margin:0;font:2.2rem 'Bebas Neue',sans-serif}
 </div>
 <div id="app" hidden>
 <dl id="stats"></dl>
+<h2>Where visitors came from (30 days)</h2>
+<dl id="sources"></dl>
+<h2>Most watched (30 days)</h2>
+<dl id="videos"></dl>
 <button id="refresh">Refresh</button>
 <button id="out">Sign out</button>
 </div>
@@ -47,6 +51,11 @@ async function load(){
   try{localStorage.setItem('rc_admin','1')}catch(e){}
   $('msg').textContent='Signed in as '+s.user.email;
   $('stats').innerHTML=Object.keys(names).map(function(k){return '<div class="row"><dt>'+names[k]+'</dt><dd>'+Number(r.data[k])+'</dd></div>'}).join('');
+  var src=r.data.sources||{};
+  $('sources').innerHTML=Object.keys(src).sort(function(x,y){return src[y]-src[x]}).map(function(k){return '<div class="row"><dt>'+k.replace(/[<>&]/g,'')+'</dt><dd>'+Number(src[k])+'</dd></div>'}).join('')||'<p>No visits yet.</p>';
+  var v=await sb.rpc('admin_views');
+  var esc=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')};
+  $('videos').innerHTML=v.error?'<p>'+esc(v.error.message)+'</p>':(v.data||[]).map(function(x){return '<div class="row"><dt>'+esc(x.title)+'</dt><dd>'+Number(x.plays)+'</dd></div>'}).join('')||'<p>No plays yet.</p>';
 }
 $('in').onclick=async function(){
   var r=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
