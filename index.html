@@ -3142,5 +3142,22 @@ document.getElementById('game-modal').addEventListener('click', function(e) {
 <script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
+
+<script>
+/* Visitor tracking */
+(function(){
+  try{
+    if(localStorage.getItem('rc_admin'))return;
+    var id=function(){return crypto.randomUUID()};
+    var v=localStorage.getItem('rc_vid')||id(); localStorage.setItem('rc_vid',v);
+    var s=sessionStorage.getItem('rc_sid')||id(); sessionStorage.setItem('rc_sid',s);
+    var ping=function(){
+      if(document.hidden)return;
+      fetch('https://iomubnifjzouuwdggghi.supabase.co/rest/v1/rpc/track_visit',{method:'POST',headers:{apikey:'sb_publishable_Mu4kHYddro0cfwADxz7uHg_maYZ5JF7','Content-Type':'application/json'},body:JSON.stringify({p_visitor:v,p_session:s})}).catch(function(){});
+    };
+    ping(); setInterval(ping,60000);
+  }catch(e){}
+})();
+</script>
 </html>    
 

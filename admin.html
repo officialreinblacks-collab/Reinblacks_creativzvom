@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reinblacks Creativz Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font:16px 'DM Sans',sans-serif;padding:24px;max-width:480px;margin-inline:auto}
+h1{font:2.4rem 'Bebas Neue',sans-serif;letter-spacing:.03em;margin:0 0 4px;border-bottom:4px solid #E50914}
+p{color:#aaa}
+input,button{width:100%;padding:14px;margin-top:10px;border-radius:4px;border:1px solid #333;background:#141414;color:#fff;font:inherit}
+button{background:#E50914;border:0;font-weight:600}
+dl{margin:0}
+div.row{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #222;padding:12px 0}
+dd{margin:0;font:2.2rem 'Bebas Neue',sans-serif}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>Reinblacks Admin</h1>
+<p id="msg" role="status">Sign in with your admin email.</p>
+<div id="login">
+<input id="email" type="email" placeholder="Admin email" autocomplete="email">
+<input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+<button id="in">Sign in</button>
+</div>
+<div id="app" hidden>
+<dl id="stats"></dl>
+<button id="refresh">Refresh</button>
+<button id="out">Sign out</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var sb=supabase.createClient('https://iomubnifjzouuwdggghi.supabase.co','sb_publishable_Mu4kHYddro0cfwADxz7uHg_maYZ5JF7');
+var names={live:'Live now',day:'Visitors, last 24 hours',week:'Visitors, last 7 days',month:'Visitors, last 30 days',visitors:'All visitors',visits:'All visits'};
+async function load(){
+  var s=(await sb.auth.getSession()).data.session;
+  $('login').hidden=!!s; $('app').hidden=!s;
+  if(!s)return;
+  var r=await sb.rpc('admin_stats');
+  if(r.error){$('msg').textContent='Could not load: '+r.error.message;return}
+  try{localStorage.setItem('rc_admin','1')}catch(e){}
+  $('msg').textContent='Signed in as '+s.user.email;
+  $('stats').innerHTML=Object.keys(names).map(function(k){return '<div class="row"><dt>'+names[k]+'</dt><dd>'+Number(r.data[k])+'</dd></div>'}).join('');
+}
+$('in').onclick=async function(){
+  var r=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
+  if(r.error){$('msg').textContent=r.error.message;return}
+  $('pass').value=''; load();
+};
+$('refresh').onclick=load;
+$('out').onclick=async function(){await sb.auth.signOut();location.reload()};
+load();
+setInterval(function(){if(!document.hidden&&!$('app').hidden)load()},20000);
+</script>
+</body>
+</html>
