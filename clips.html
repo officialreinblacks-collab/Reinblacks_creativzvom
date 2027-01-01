@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preconnect" href="https://res.cloudinary.com">
 <title>Clips - Reinblacks Creativz</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
@@ -51,6 +54,11 @@
     #clips-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
     #clips-loading-note { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; color:#666; font-size:0.9rem; z-index:1; }
+    .clip-play-icon { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:68px; height:68px; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; display:none; align-items:center; justify-content:center; font-size:1.5rem; pointer-events:none; z-index:5; }
+    .clip-page.paused .clip-play-icon { display:flex; }
+    .clip-film-btn { display:inline-flex; align-items:center; gap:8px; background:#fff; color:#000; text-decoration:none; font-weight:700; font-size:.82rem; padding:8px 16px; border-radius:6px; margin-bottom:12px; }
+    .clip-heart { position:absolute; top:50%; left:50%; font-size:6rem; color:var(--red); pointer-events:none; z-index:7; animation:clipHeart .8s ease forwards; }
+    @keyframes clipHeart { 0%{transform:translate(-50%,-50%) scale(.3);opacity:0} 30%{transform:translate(-50%,-50%) scale(1.15);opacity:1} 100%{transform:translate(-50%,-80%) scale(1);opacity:0} }
 </style>
 </head>
 <body>
@@ -64,6 +72,37 @@
     <div id="clips-feed-scroll"></div>
     <div id="clips-toast"></div>
 
+<script>
+/* Visitor tracking */
+(function(){
+  try{
+    if(localStorage.getItem('rc_admin'))return;
+    var id=function(){return crypto.randomUUID()};
+    var v=localStorage.getItem('rc_vid')||id(); localStorage.setItem('rc_vid',v);
+    var s=sessionStorage.getItem('rc_sid')||id(); sessionStorage.setItem('rc_sid',s);
+    var src=sessionStorage.getItem('rc_src');
+    if(!src){
+      var q=new URLSearchParams(location.search);
+      var ref=''; try{ref=new URL(document.referrer).hostname}catch(e){}
+      if(ref===location.hostname)ref='';
+      var list=[['TikTok',/tiktok|musical_ly|bytedance/i],['Instagram',/instagram/i],['Facebook',/facebook|FBAN|FBAV/i],['WhatsApp',/whatsapp/i],['YouTube',/youtube|youtu\.be/i],['X',/twitter|(^| )t\.co( |$)/i],['Google',/google\./i]];
+      var named=q.get('from')||q.get('utm_source');
+      var tag=(named||'')+' '+ref;
+      var match=function(t){for(var i=0;i<list.length;i++)if(list[i][1].test(t)||(t.trim().toLowerCase()===list[i][0].toLowerCase()))return list[i][0]};
+      src=(named&&match(named))||(ref&&match(ref))||match(navigator.userAgent)||(tag.trim()?'Other':'Direct or unknown');
+      sessionStorage.setItem('rc_src',src);
+    }
+    var ping=function(){
+      if(document.hidden)return;
+      fetch('https://iomubnifjzouuwdggghi.supabase.co/rest/v1/rpc/track_visit',{method:'POST',headers:{apikey:'sb_publishable_Mu4kHYddro0cfwADxz7uHg_maYZ5JF7','Content-Type':'application/json'},body:JSON.stringify({p_visitor:v,p_session:s,p_source:src})}).catch(function(){});
+    };
+    ping(); setInterval(ping,60000);
+    window.rcView=function(video,title){
+      fetch('https://iomubnifjzouuwdggghi.supabase.co/rest/v1/rpc/track_view',{method:'POST',headers:{apikey:'sb_publishable_Mu4kHYddro0cfwADxz7uHg_maYZ5JF7','Content-Type':'application/json'},body:JSON.stringify({p_session:s,p_video:video,p_title:title||video})}).catch(function(){});
+    };
+  }catch(e){}
+})();
+</script>
 <script>
 (function() {
     const CLIP_SECONDS = 30;
@@ -84,6 +123,52 @@
     function getMyList() { try { return JSON.parse(localStorage.getItem('rc_mylist') || '[]'); } catch(e) { return []; } }
     function fmtClipTime(sec) { sec = Math.max(0, Math.floor(sec)); const m = Math.floor(sec / 60); const s = sec % 60; return `${m}:${String(s).padStart(2,'0')}`; }
 
+    function slug(t) { return t.toLowerCase().replace(/'/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+
+    // Film titles come from the cards in index.html
+    let films = new Set();
+    async function loadFilms() {
+        try {
+            const doc = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html');
+            films = new Set([...doc.querySelectorAll('.poster-card[data-title]:not(.coming-soon)')].map(c => slug(c.dataset.title)));
+        } catch (e) {}
+    }
+    function addFilmButtons() {
+        feedScroll.querySelectorAll('.clip-page').forEach(p => {
+            const clip = clipsData[p.dataset.idx];
+            if (!films.has(slug(clip.title))) return;
+            const link = p.querySelector('.clip-film-btn');
+            link.href = 'index.html?film=' + slug(clip.title);
+            link.hidden = false;
+            link.addEventListener('click', () => track(clip, 'Full film tap: '));
+        });
+    }
+    function track(clip, label) { if (window.rcView) window.rcView(clip.video, label + clip.title); }
+
+    // Double tap likes a clip (saved on this device)
+    function likeClip(page, x) {
+        const vid = page.dataset.video;
+        let likes = [];
+        try { likes = JSON.parse(localStorage.getItem('rc_likes') || '[]'); } catch (e) {}
+        if (!likes.includes(vid)) {
+            try { localStorage.setItem('rc_likes', JSON.stringify([...likes, vid])); } catch (e) {}
+            track(clipsData[page.dataset.idx], 'Like: ');
+        }
+        const heart = document.createElement('i');
+        heart.className = 'fas fa-heart clip-heart';
+        page.appendChild(heart);
+        setTimeout(() => heart.remove(), 800);
+    }
+
+    function togglePause(page) {
+        if (page !== activeClipPage) return;
+        const paused = page.classList.toggle('paused');
+        const v = page.querySelector('video');
+        const iframe = page.querySelector('iframe');
+        if (v) { if (paused) v.pause(); else v.play().catch(()=>{}); }
+        else if (iframe) ytCommand(iframe, paused ? 'pauseVideo' : 'playVideo');
+    }
+
     function buildFeed() {
         if (!clipsData.length) { loadingNote.textContent = 'No clips found.'; return; }
         loadingNote.remove();
@@ -95,6 +180,7 @@
                 <div class="clip-media"${thumb ? ` style="background-image:url('${thumb}')"` : ''}></div>
                 <div class="clip-spinner"></div>
                 <div class="clip-gradient"></div>
+                <div class="clip-play-icon"><i class="fas fa-play"></i></div>
                 <div class="clip-side-actions">
                     <button class="clip-icon-btn clip-mute-btn"><i class="fas fa-volume-mute"></i></button>
                     <button class="clip-icon-btn clip-list-btn${inList ? ' active-check' : ''}"><i class="fas fa-${inList ? 'check' : 'plus'}"></i></button>
@@ -105,6 +191,7 @@
                     <div class="clip-info-title">${clip.title}</div>
                     ${clip.meta ? `<div class="clip-info-meta">${clip.meta}</div>` : ''}
                     ${clip.desc ? `<div class="clip-info-desc"><span class="clip-desc-text collapsed">${clip.desc}</span> <button class="clip-more-btn">more</button></div>` : ''}
+                    <a class="clip-film-btn" hidden><i class="fas fa-film"></i>Watch full film</a>
                     <div class="clip-progress-row">
                         <span class="clip-progress-time clip-elapsed">0:00</span>
                         <div class="clip-progress-track"><div class="clip-progress-fill"></div></div>
@@ -135,8 +222,9 @@
             e.stopPropagation();
             const page = btn.closest('.clip-page');
             const vid = page.getAttribute('data-video');
-            const url = /^https?:\/\//i.test(vid) ? vid : `https://www.youtube.com/watch?v=${vid}`;
-            if (navigator.share) { navigator.share({ title: 'Reinblacks Creativz', url }).catch(()=>{}); }
+            const title = clipsData[page.dataset.idx].title;
+            const url = new URL(films.has(slug(title)) ? 'f-' + slug(title) + '.html' : 'clips.html?clip=' + slug(title), location.href).href;
+            if (navigator.share) { navigator.share({ title: title + ' | Reinblacks Creativz', url }).catch(()=>{}); }
             else if (navigator.clipboard) { navigator.clipboard.writeText(url).then(() => showToast('Link copied')); }
         }));
         feedScroll.querySelectorAll('.clip-more-btn').forEach(btn => btn.addEventListener('click', function(e) {
@@ -146,6 +234,14 @@
             btn.textContent = collapsed ? 'more' : 'less';
         }));
 
+        feedScroll.addEventListener('click', e => {
+            if (e.target.closest('button, a, .clip-info')) return;
+            const page = e.target.closest('.clip-page');
+            if (!page) return;
+            if (page._tap) { clearTimeout(page._tap); page._tap = null; likeClip(page); }
+            else page._tap = setTimeout(() => { page._tap = null; togglePause(page); }, 260);
+        });
+
         // Debounced scroll → only activate the settled page, never mid-scroll.
         // This avoids the "many clips fired at once" freeze from fast swiping.
         let scrollDebounce;
@@ -154,7 +250,12 @@
             scrollDebounce = setTimeout(settleOnCurrentPage, 130);
         }, { passive: true });
 
+        let wanted = new URLSearchParams(location.search).get('clip');
+        if (!wanted) try { wanted = localStorage.getItem('rc_lastclip'); } catch (e) {}
+        const start = clipsData.findIndex(c => slug(c.title) === wanted);
+        if (start > 0) feedScroll.scrollTop = start * feedScroll.clientHeight;
         settleOnCurrentPage();
+        addFilmButtons();
     }
 
     function settleOnCurrentPage() {
@@ -167,8 +268,22 @@
         if (page === activeClipPage) return;
         const prev = activeClipPage;
         activeClipPage = page;
-        if (prev) deactivateClipPage(prev);
+        const now = Number(page.dataset.idx);
+        feedScroll.querySelectorAll('.clip-page').forEach(p => {
+            if (p === page) return;
+            clearTimeout(p._preloadTimer);
+            if (Math.abs(Number(p.dataset.idx) - now) > 1) deactivateClipPage(p);
+            else if (p === prev) parkClipPage(p);
+        });
         activateClipPage(page);
+        const clip = clipsData[now];
+        try { localStorage.setItem('rc_lastclip', slug(clip.title)); } catch (e) {}
+        // Count a view once, after 3 seconds on the clip
+        setTimeout(() => {
+            if (activeClipPage !== page || page._seen || document.hidden) return;
+            page._seen = true;
+            track(clip, 'Clip: ');
+        }, 3000);
     }
 
     function updateMuteIcon(page) {
@@ -194,14 +309,14 @@
         const spinner = page.querySelector('.clip-spinner');
         const vid = page.getAttribute('data-video');
         const isDirectSrc = /^https?:\/\//i.test(vid);
-        clearClipTimer(page);
+        page.classList.remove('paused');
         mediaWrap.querySelectorAll('video,iframe').forEach(el => el.remove());
         if (isDirectSrc) {
             const videoEl = document.createElement('video');
             videoEl.muted = autoplay ? clipsMuted : true;
             videoEl.playsInline = true;
             videoEl.setAttribute('playsinline', '');
-            videoEl.preload = autoplay ? 'auto' : 'metadata';
+            videoEl.preload = 'auto';
             videoEl.loop = false;
             mediaWrap.appendChild(videoEl);
             videoEl.addEventListener('playing', () => { if (spinner) spinner.classList.remove('show'); });
@@ -219,13 +334,41 @@
             iframe.setAttribute('allowfullscreen', '');
             if (autoplay) { if (spinner) spinner.classList.add('show'); iframe.addEventListener('load', () => { if (spinner) spinner.classList.remove('show'); }); }
             mediaWrap.appendChild(iframe);
-            const autoplayParam = autoplay ? 1 : 0;
+            const autoplayParam = 1;
+            iframe.addEventListener('load', () => iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: page.dataset.idx }), '*'));
             const muteParam = autoplay ? (clipsMuted ? 1 : 0) : 1;
             iframe.src = `https://www.youtube.com/embed/${vid}?autoplay=${autoplayParam}&mute=${muteParam}&controls=0&modestbranding=1&rel=0&playsinline=1&enablejsapi=1&start=0&end=${CLIP_SECONDS}&loop=1&playlist=${vid}`;
-            if (autoplay) startClipSimTimer(page);
         }
         mediaWrap.dataset.loaded = autoplay ? '1' : 'preload';
     }
+
+    window.addEventListener('message', e => {
+        if (e.origin !== 'https://www.youtube.com') return;
+        let data; try { data = JSON.parse(e.data); } catch (err) { return; }
+        const info = data.info;
+        if (!info) return;
+        const iframe = Array.from(feedScroll.querySelectorAll('iframe')).find(f => f.contentWindow === e.source);
+        if (!iframe) return;
+        const page = iframe.closest('.clip-page');
+        if (page !== activeClipPage) {
+            if (info.playerState === 1) { ytCommand(iframe, 'pauseVideo'); ytCommand(iframe, 'seekTo', [0, true]); }
+            return;
+        }
+        const spinner = page.querySelector('.clip-spinner');
+        if (info.playerState === 1) {
+            spinner.classList.remove('show');
+            ytCommand(iframe, clipsMuted ? 'mute' : 'unMute');
+            if (page.classList.contains('paused')) ytCommand(iframe, 'pauseVideo');
+        } else if (info.playerState === 3) spinner.classList.add('show');
+        else if (info.playerState === 0) { ytCommand(iframe, 'seekTo', [0, true]); ytCommand(iframe, 'playVideo'); }
+        if (info.duration) page._duration = Math.min(CLIP_SECONDS, info.duration);
+        if (typeof info.currentTime === 'number') {
+            const dur = page._duration || CLIP_SECONDS;
+            if (info.currentTime >= dur) ytCommand(iframe, 'seekTo', [0, true]);
+            page.querySelector('.clip-duration').textContent = fmtClipTime(dur);
+            updateClipProgress(page, Math.min(info.currentTime, dur), dur);
+        }
+    });
 
     function preloadClipPage(page) {
         if (!page) return;
@@ -238,7 +381,8 @@
         const nextPage = feedScroll.querySelector(`.clip-page[data-idx="${idx + 1}"]`);
         if (!nextPage) return;
         clearTimeout(nextPage._preloadTimer);
-        nextPage._preloadTimer = setTimeout(() => preloadClipPage(nextPage), 700);
+        if (navigator.connection && navigator.connection.saveData) return;
+        nextPage._preloadTimer = setTimeout(() => preloadClipPage(nextPage), 100);
     }
 
     function promoteClipPage(page) {
@@ -247,7 +391,7 @@
         const v = mediaWrap.querySelector('video');
         const iframe = mediaWrap.querySelector('iframe');
         if (v) { v.muted = clipsMuted; v.play().catch(()=>{}); if (spinner) spinner.classList.remove('show'); }
-        else if (iframe) { ytCommand(iframe, clipsMuted ? 'mute' : 'unMute'); ytCommand(iframe, 'playVideo'); startClipSimTimer(page); if (spinner) spinner.classList.remove('show'); }
+        else if (iframe) { ytCommand(iframe, clipsMuted ? 'mute' : 'unMute'); ytCommand(iframe, 'playVideo'); if (spinner) spinner.classList.remove('show'); }
         else { buildClipMedia(page, true); return; }
         mediaWrap.dataset.loaded = '1';
     }
@@ -267,10 +411,23 @@
         preloadNextClip(page);
     }
 
+    function parkClipPage(page) {
+        const mediaWrap = page.querySelector('.clip-media');
+        const v = mediaWrap.querySelector('video');
+        const iframe = mediaWrap.querySelector('iframe');
+        page.classList.remove('paused');
+        page.querySelector('.clip-spinner').classList.remove('show');
+        if (v) { v.pause(); v.muted = true; v.currentTime = 0; }
+        else if (iframe) { ytCommand(iframe, 'mute'); ytCommand(iframe, 'pauseVideo'); ytCommand(iframe, 'seekTo', [0, true]); }
+        else return;
+        mediaWrap.dataset.loaded = 'preload';
+        updateClipProgress(page, 0, CLIP_SECONDS);
+    }
+
     function deactivateClipPage(page) {
         const mediaWrap = page.querySelector('.clip-media');
         const spinner = page.querySelector('.clip-spinner');
-        clearClipTimer(page);
+        page.classList.remove('paused');
         clearTimeout(page._preloadTimer);
         const v = mediaWrap.querySelector('video');
         if (v) { v.pause(); v.muted = true; v.removeAttribute('src'); v.load(); }
@@ -286,17 +443,6 @@
         if (fill) fill.style.width = Math.min(100, (elapsed / duration) * 100) + '%';
         if (elapsedEl) elapsedEl.textContent = fmtClipTime(elapsed);
     }
-    function startClipSimTimer(page) {
-        let elapsed = 0;
-        updateClipProgress(page, 0, CLIP_SECONDS);
-        page._clipTimer = setInterval(() => {
-            elapsed += 0.25;
-            if (elapsed >= CLIP_SECONDS) elapsed = 0;
-            updateClipProgress(page, elapsed, CLIP_SECONDS);
-        }, 250);
-    }
-    function clearClipTimer(page) { if (page._clipTimer) { clearInterval(page._clipTimer); page._clipTimer = null; } }
-
     document.addEventListener('visibilitychange', () => {
         if (document.hidden && activeClipPage) deactivateClipPage(activeClipPage);
         else if (!document.hidden && activeClipPage) activateClipPage(activeClipPage);
@@ -311,7 +457,13 @@
         else window.location.href = 'index.html';
     });
 
-    buildFeed();
+    loadFilms().then(() => {
+        // Your films first, then clips with a description, then the rest
+        const rank = c => films.has(slug(c.title)) ? 0 : c.desc ? 1 : 2;
+        clipsData.sort((a, b) => rank(a) - rank(b));
+        buildFeed();
+    });
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 })();
 </script>
 </body>

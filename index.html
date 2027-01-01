@@ -3214,5 +3214,16 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
   }catch(e){}
 })();
 </script>
+<script>
+/* Open a film from a link such as index.html?film=devils-call */
+window.addEventListener('load', function(){
+  var want = new URLSearchParams(location.search).get('film');
+  if (!want) return;
+  var card = Array.prototype.find.call(document.querySelectorAll('.poster-card[data-title]'), function(c){
+    return c.dataset.title.toLowerCase().replace(/'/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') === want;
+  });
+  if (card) setTimeout(function(){ card.click(); }, 300);
+});
+</script>
 </html>    
 
