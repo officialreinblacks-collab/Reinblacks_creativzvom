@@ -1114,12 +1114,26 @@
 .ai-card em{font-size:.7rem;color:#bbb;margin-top:4px}.ai-note{text-align:center;font-size:.75rem;color:#bbb;margin:10px 0 0}.ai-card h3{font-size:.85rem;margin:0}.ai-card b{color:#E50914;font-size:.95rem;margin:4px 0}.ai-card ul{list-style:none;padding:0;margin:0 0 8px;font-size:.68rem;line-height:1.7;color:#bbb}.ai-card span{margin-top:auto;font-size:.7rem;background:#E50914;border-radius:20px;padding:3px 12px}
 </style>
 <link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" href="icon-blue-192.png">
+<style>
+#continue-watching,#my-list{padding:16px}#continue-watching h2,#my-list h2{font-size:1.1rem;margin-bottom:10px}
+.cw-row{display:flex;gap:10px;overflow-x:auto}.cw-item{flex:0 0 130px;background:none;border:0;color:#fff;text-align:left;cursor:pointer}
+.cw-item img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;display:block}
+.cw-item i{display:block;height:3px;background:#444}.cw-item u{display:block;height:100%;background:#E50914}.cw-item span{font-size:.75rem}
+.cw-card{flex:0 0 130px;position:relative}.cw-card .cw-item{width:100%;padding:0}.cw-remove{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:50%;background:#000c;color:#fff;cursor:pointer}
+.next-ep{position:absolute;right:12px;bottom:70px;z-index:99;background:#000d;padding:10px 14px;border-radius:8px;display:flex;gap:12px}
+.next-ep button{background:#fff;border:0;border-radius:4px;padding:4px 10px}
+#detail-modal,#video-modal,#gallery-modal{transition:opacity .25s,display .25s allow-discrete}
+#detail-modal:not(.active),#video-modal:not(.active),#gallery-modal:not(.active){opacity:0}
+@starting-style{#detail-modal.active,#video-modal.active,#gallery-modal.active{opacity:0}}
+.poster-card img.loaded{animation:rcIn .4s}@keyframes rcIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}#intro-image{animation-duration:3.2s!important}}
+</style>
 </head>
 <body>
 
   <div id="intro-overlay">
         <div id="intro-inner">
-            <img id="intro-image" src="https://res.cloudinary.com/datfuxotx/image/upload/v1798612572/file_00000000d34c9243886d3540e64a9409_tg4gfo.png" alt="Reinblacks Creativz">
+            <img id="intro-image" src="https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_900/v1798612572/file_00000000d34c9243886d3540e64a9409_tg4gfo.png" alt="Reinblacks Creativz">
         </div>
     </div>
 
@@ -1128,7 +1142,7 @@
         <nav id="top-nav">
             <div class="nav-left">
                 <button class="hamburger-btn" id="hamburger-btn" aria-label="Menu">☰</button>
-                <div class="nav-logo-stacked" onclick="document.getElementById('hero').scrollIntoView({behavior:'smooth'})"><img class="nav-logo-wordmark-pic" src="https://res.cloudinary.com/datfuxotx/image/upload/v1798612572/file_00000000d34c9243886d3540e64a9409_tg4gfo.png" alt="Reinblacks Creativz"></div>
+                <div class="nav-logo-stacked" onclick="document.getElementById('hero').scrollIntoView({behavior:'smooth'})"><img class="nav-logo-wordmark-pic" src="https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_900/v1798612572/file_00000000d34c9243886d3540e64a9409_tg4gfo.png" alt="Reinblacks Creativz"></div>
             </div>
             <div class="nav-center">
                 <button class="search-icon-btn" id="search-icon-btn" title="Search"><i class="fas fa-search"></i></button>
@@ -1175,8 +1189,8 @@
         <div class="nf-hero-card">
             <!-- Poster image -->
             <picture>
-                <source media="(min-width: 769px)" srcset="https://res.cloudinary.com/datfuxotx/image/upload/v1798641813/466c9880-0455-11f2-bb27-9b6f1c9a26a4_ub2emx.png">
-                <img src="https://res.cloudinary.com/datfuxotx/image/upload/v1798641845/file_000000009cc891f5aa7d75fac6fa787c_vwviuc.png" alt="Who Is Mosa" class="hero-bg-image" decoding="async">
+                <source media="(min-width: 769px)" srcset="https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_900/v1798641813/466c9880-0455-11f2-bb27-9b6f1c9a26a4_ub2emx.png">
+                <img loading="lazy" decoding="async" src="https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_900/v1798641845/file_000000009cc891f5aa7d75fac6fa787c_vwviuc.png" alt="Who Is Mosa" class="hero-bg-image" decoding="async">
             </picture>
 
             <!-- RC badge top-left -->
@@ -1566,8 +1580,8 @@
     <div class="section-header"><span class="red-accent"></span> Movies & Films</div>
     <div class="slider-container">        <div class="category-row" id="row-face-swap">
 
-<div class="poster-card tall" data-video="p8DNNJ3Au-s" data-title="Read My Lips 💋" data-aspect="9:16" data-meta="2026 · Romance · HD" data-episode="Episode 01" data-desc="A magnetic new story from Reinblacks Creativz — lips that promise more than words ever could." data-credit="An AI Film by Reinblacks Creativz" data-episodes='[{"video":"p8DNNJ3Au-s","label":"Episode 01","desc":"A magnetic new story from Reinblacks Creativz — lips that promise more than words ever could.","thumb":"https://res.cloudinary.com/wfypjzyt/image/upload/v1789563000/file_0000000047c481f9800896a3f1683d8b.png"}]'>
-    <img src="https://res.cloudinary.com/wfypjzyt/image/upload/v1789563000/file_0000000047c481f9800896a3f1683d8b.png" alt="Read My Lips" loading="lazy" decoding="async">
+<div class="poster-card tall" data-video="p8DNNJ3Au-s" data-title="Read My Lips 💋" data-aspect="9:16" data-meta="2026 · Romance · HD" data-episode="Episode 01" data-desc="A magnetic new story from Reinblacks Creativz — lips that promise more than words ever could." data-credit="An AI Film by Reinblacks Creativz" data-episodes='[{"video":"p8DNNJ3Au-s","label":"Episode 01","desc":"A magnetic new story from Reinblacks Creativz — lips that promise more than words ever could.","thumb":"https://res.cloudinary.com/wfypjzyt/image/upload/f_auto,q_auto,c_limit,w_600/v1789563000/file_0000000047c481f9800896a3f1683d8b.png"}]'>
+    <img src="https://res.cloudinary.com/wfypjzyt/image/upload/f_auto,q_auto,c_limit,w_600/v1789563000/file_0000000047c481f9800896a3f1683d8b.png" alt="Read My Lips" loading="lazy" decoding="async">
     <div class="poster-coming-soon">Coming Soon</div>
     <div class="play-icon-center"><i class="fas fa-play-circle"></i></div>
     <div class="poster-overlay">
@@ -1575,14 +1589,14 @@
     </div>
 </div>
 
-<div class="poster-card tall" data-video="asaUW8weEkM" data-preview-video="BdZfHPgh4Fg" data-preview-crop data-title="Devil's Call" data-meta="2026 · Horror Series · HD" data-episode="Episode 01" data-desc="A fateful pact made under the cover of night pulls an unsuspecting soul into a spiral of dread — where every voice on the other end of the line demands a price." data-credit="An AI Film by Reinblacks Creativz" data-episodes='[{"video":"asaUW8weEkM","label":"Episode 01","desc":"A fateful pact made under the cover of night pulls an unsuspecting soul into a spiral of dread — where every voice on the other end of the line demands a price.","thumb":"https://res.cloudinary.com/datfuxotx/image/upload/v1783835281/f41de060-7db4-11f1-845d-d9abe38b0298_dboxw4.webp"}]'>
-    <img src="https://res.cloudinary.com/datfuxotx/image/upload/v1783835281/f41de060-7db4-11f1-845d-d9abe38b0298_dboxw4.webp" alt="Devil's Call" loading="lazy" decoding="async">
+<div class="poster-card tall" data-video="asaUW8weEkM" data-preview-video="BdZfHPgh4Fg" data-preview-crop data-title="Devil's Call" data-meta="2026 · Horror Series · HD" data-episode="Episode 01" data-desc="A fateful pact made under the cover of night pulls an unsuspecting soul into a spiral of dread — where every voice on the other end of the line demands a price." data-credit="An AI Film by Reinblacks Creativz" data-episodes='[{"video":"asaUW8weEkM","label":"Episode 01","desc":"A fateful pact made under the cover of night pulls an unsuspecting soul into a spiral of dread — where every voice on the other end of the line demands a price.","thumb":"https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_600/v1783835281/f41de060-7db4-11f1-845d-d9abe38b0298_dboxw4.webp"}]'>
+    <img src="https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_600/v1783835281/f41de060-7db4-11f1-845d-d9abe38b0298_dboxw4.webp" alt="Devil's Call" loading="lazy" decoding="async">
     <div class="play-icon-center"><i class="fas fa-play-circle"></i></div>
     <div class="poster-overlay">Devil's Call</div>
 </div>
 
-<div class="poster-card tall" data-video="n2oL64ZiYNo" data-title="Abroad Karma" data-meta="2026 · Drama · HD" data-episode="Episode 01" data-desc="A story of ambition and consequence, following a journey abroad where the past has a way of catching up." data-credit="An AI Film by Reinblacks Creativz" data-episodes='[{"video":"n2oL64ZiYNo","label":"Episode 01","desc":"A story of ambition and consequence, following a journey abroad where the past has a way of catching up.","thumb":"https://res.cloudinary.com/datfuxotx/image/upload/v1784354584/d90c5920-826c-11f1-a71b-5beb7237fbec_tievbl.png"}]'>
-    <img src="https://res.cloudinary.com/datfuxotx/image/upload/v1784354584/d90c5920-826c-11f1-a71b-5beb7237fbec_tievbl.png" alt="Abroad Karma" loading="lazy" decoding="async">
+<div class="poster-card tall" data-video="n2oL64ZiYNo" data-title="Abroad Karma" data-meta="2026 · Drama · HD" data-episode="Episode 01" data-desc="A story of ambition and consequence, following a journey abroad where the past has a way of catching up." data-credit="An AI Film by Reinblacks Creativz" data-episodes='[{"video":"n2oL64ZiYNo","label":"Episode 01","desc":"A story of ambition and consequence, following a journey abroad where the past has a way of catching up.","thumb":"https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_600/v1784354584/d90c5920-826c-11f1-a71b-5beb7237fbec_tievbl.png"}]'>
+    <img src="https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_600/v1784354584/d90c5920-826c-11f1-a71b-5beb7237fbec_tievbl.png" alt="Abroad Karma" loading="lazy" decoding="async">
     <div class="play-icon-center"><i class="fas fa-play-circle"></i></div>
     <div class="poster-overlay">
         <div class="poster-overlay-title">Abroad Karma</div>
@@ -1599,14 +1613,14 @@
     <div class="section-header"><span class="red-accent"></span> Short Movie & Films</div>
     <div class="slider-container">        <div class="category-row" id="row-mini-films">
 
-<div class="poster-card tall" data-video="bv7I3vQTXHU" data-title="Read My Lips" data-aspect="9:16-crop" data-meta="2026 · Drama · HD" data-episode="Episode 01" data-desc="Words go unspoken, but nothing stays hidden. Every glance says more than a voice ever could." data-credit="An AI Film by Reinblacks Creativz" data-episodes='[{"video":"bv7I3vQTXHU","label":"Episode 01","desc":"Words go unspoken, but nothing stays hidden. Every glance says more than a voice ever could.","thumb":"https://res.cloudinary.com/wfypjzyt/image/upload/v1789563000/file_00000000026481f49f20b47b0ff4c47e.png"},{"video":"8knzqlikJyY","label":"Episode 02","desc":"The silence breaks. What was only read on the lips is now impossible to ignore.","thumb":"https://res.cloudinary.com/wfypjzyt/image/upload/v1789563000/file_00000000026481f49f20b47b0ff4c47e.png"}]'>
-    <img src="https://res.cloudinary.com/wfypjzyt/image/upload/v1789563000/file_0000000047c481f9800896a3f1683d8b.png" alt="Read My Lips" loading="lazy" decoding="async">
+<div class="poster-card tall" data-video="bv7I3vQTXHU" data-title="Read My Lips" data-aspect="9:16-crop" data-meta="2026 · Drama · HD" data-episode="Episode 01" data-desc="Words go unspoken, but nothing stays hidden. Every glance says more than a voice ever could." data-credit="An AI Film by Reinblacks Creativz" data-episodes='[{"video":"bv7I3vQTXHU","label":"Episode 01","desc":"Words go unspoken, but nothing stays hidden. Every glance says more than a voice ever could.","thumb":"https://res.cloudinary.com/wfypjzyt/image/upload/f_auto,q_auto,c_limit,w_600/v1789563000/file_00000000026481f49f20b47b0ff4c47e.png"},{"video":"8knzqlikJyY","label":"Episode 02","desc":"The silence breaks. What was only read on the lips is now impossible to ignore.","thumb":"https://res.cloudinary.com/wfypjzyt/image/upload/f_auto,q_auto,c_limit,w_600/v1789563000/file_00000000026481f49f20b47b0ff4c47e.png"}]'>
+    <img src="https://res.cloudinary.com/wfypjzyt/image/upload/f_auto,q_auto,c_limit,w_600/v1789563000/file_0000000047c481f9800896a3f1683d8b.png" alt="Read My Lips" loading="lazy" decoding="async">
     <div class="play-icon-center"><i class="fas fa-play-circle"></i></div>
     <div class="poster-overlay">Read My Lips</div>
 </div>
 
-<div class="poster-card tall" data-video="6TNqWuYg1vM" data-title="Another Tomb Life" data-aspect="9:16" data-meta="2026 · Horror Series · HD" data-episode="Episode 01" data-desc="A haunting mini film exploring what's left behind when the line between the living and the dead begins to blur." data-credit="An AI Film by Reinblacks Creativz" data-episodes='[{"video":"6TNqWuYg1vM","label":"Episode 01","desc":"A haunting mini film exploring what&#39;s left behind when the line between the living and the dead begins to blur.","thumb":"https://res.cloudinary.com/datfuxotx/image/upload/v1783796678/file_00000000c7987243a24af92b385bedaa_zjmhbz.png"}]'>
-    <img src="https://res.cloudinary.com/datfuxotx/image/upload/v1783796678/file_00000000c7987243a24af92b385bedaa_zjmhbz.png" alt="Another Tomb Life" loading="lazy" decoding="async">
+<div class="poster-card tall" data-video="6TNqWuYg1vM" data-title="Another Tomb Life" data-aspect="9:16" data-meta="2026 · Horror Series · HD" data-episode="Episode 01" data-desc="A haunting mini film exploring what's left behind when the line between the living and the dead begins to blur." data-credit="An AI Film by Reinblacks Creativz" data-episodes='[{"video":"6TNqWuYg1vM","label":"Episode 01","desc":"A haunting mini film exploring what&#39;s left behind when the line between the living and the dead begins to blur.","thumb":"https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_600/v1783796678/file_00000000c7987243a24af92b385bedaa_zjmhbz.png"}]'>
+    <img src="https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_600/v1783796678/file_00000000c7987243a24af92b385bedaa_zjmhbz.png" alt="Another Tomb Life" loading="lazy" decoding="async">
     <div class="play-icon-center"><i class="fas fa-play-circle"></i></div>
     <div class="poster-overlay">
         <div class="poster-overlay-title">Another Tomb Life</div>
@@ -1614,8 +1628,8 @@
     </div>
 </div>
 
-<div class="poster-card tall" data-video="sIcTXVVZh_o" data-title="Sweet Monster" data-aspect="9:16-crop" data-meta="2026 · Crime Drama · HD" data-episode="Episode 01" data-desc="A diamond-smuggling operation draws two worlds together — and a secret affair threatens to unravel everything before the deal is done." data-credit="An AI Film by Reinblacks Creativz" data-episodes='[{"video":"sIcTXVVZh_o","label":"Episode 01","desc":"A diamond-smuggling operation draws two worlds together — and a secret affair threatens to unravel everything before the deal is done.","thumb":"https://res.cloudinary.com/datfuxotx/image/upload/v1783796678/file_000000009df87243bfc3447f0bdafc4e_paaopc.png"},{"video":"BzFdGumFfmY","label":"Episode 02","desc":"The lies catch up fast. As suspicion closes in, one betrayal sets the stage for a cliffhanger that changes everything.","thumb":"https://res.cloudinary.com/datfuxotx/image/upload/v1783796678/file_0000000060fc71f4b382cbfe51f894e6_hto9dx.png"}]'>
-    <img src="https://res.cloudinary.com/datfuxotx/image/upload/v1783796678/file_000000009df87243bfc3447f0bdafc4e_paaopc.png" alt="Sweet Monster" loading="lazy" decoding="async">
+<div class="poster-card tall" data-video="sIcTXVVZh_o" data-title="Sweet Monster" data-aspect="9:16-crop" data-meta="2026 · Crime Drama · HD" data-episode="Episode 01" data-desc="A diamond-smuggling operation draws two worlds together — and a secret affair threatens to unravel everything before the deal is done." data-credit="An AI Film by Reinblacks Creativz" data-episodes='[{"video":"sIcTXVVZh_o","label":"Episode 01","desc":"A diamond-smuggling operation draws two worlds together — and a secret affair threatens to unravel everything before the deal is done.","thumb":"https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_600/v1783796678/file_000000009df87243bfc3447f0bdafc4e_paaopc.png"},{"video":"BzFdGumFfmY","label":"Episode 02","desc":"The lies catch up fast. As suspicion closes in, one betrayal sets the stage for a cliffhanger that changes everything.","thumb":"https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_600/v1783796678/file_0000000060fc71f4b382cbfe51f894e6_hto9dx.png"}]'>
+    <img src="https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_600/v1783796678/file_000000009df87243bfc3447f0bdafc4e_paaopc.png" alt="Sweet Monster" loading="lazy" decoding="async">
     <div class="play-icon-center"><i class="fas fa-play-circle"></i></div>
     <div class="poster-overlay">Sweet Monster</div>
 </div>
@@ -2015,7 +2029,7 @@
 
 
     <div class="modal-overlay" id="gallery-modal"><button class="modal-close" id="gallery-modal-close">✕</button><div class="gallery-grid" id="gallery-grid-content"></div></div>
-    <div id="image-fullscreen"><button class="modal-close" id="image-fullscreen-close">✕</button><img src="" alt="Fullscreen" id="image-fullscreen-img"></div>
+    <div id="image-fullscreen"><button class="modal-close" id="image-fullscreen-close">✕</button><img loading="lazy" decoding="async" src="" alt="Fullscreen" id="image-fullscreen-img"></div>
 
     <!-- GAME MODAL -->
     <div id="game-modal">
@@ -2040,7 +2054,7 @@
     <div id="account-panel-overlay">
         <div class="account-panel-box">
             <button class="account-panel-close" id="account-panel-close">✕</button>
-            <img class="account-panel-avatar" src="https://api.dicebear.com/7.x/notionists/svg?seed=Reinblacks&backgroundColor=E50914" alt="Account">
+            <img loading="lazy" decoding="async" class="account-panel-avatar" src="https://api.dicebear.com/7.x/notionists/svg?seed=Reinblacks&backgroundColor=E50914" alt="Account">
             <div class="account-panel-status"><i class="fas fa-circle-check"></i> Logged In</div>
             <div class="account-panel-brand"><span class="brand-red">Reinblacks</span><span class="brand-white">Creativz</span></div>
             <div class="account-panel-tagline">Every imagination and memory, brought to life — thanks for watching with us.</div>
@@ -2075,11 +2089,11 @@
             setTimeout(loadTidio, 3100); // loads 3.1s after page start
 
             const galleries = {
-                cloning: ['https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666613/InCollage_20260513_121924997_tp86ie.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666611/InCollage_20260513_125608805_wiv4cr.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666655/InCollage_20260513_124510812_nlzdfz.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666631/InCollage_20260513_122126172_fswgee.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666672/InCollage_20260513_123021610_yegew8.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666681/InCollage_20260513_122923395_tabaye.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666604/InCollage_20260513_125742367_qq6jve.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666607/InCollage_20260513_122756844_w7xzeg.jpg'],
-                editing: ['https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666590/InCollage_20260513_124719161_ksw2kt.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666587/InCollage_20260513_124952807_prs7y9.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666586/InCollage_20260513_125310559_d2ncgy.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666601/InCollage_20260513_125222266_ps9ns0.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666603/InCollage_20260513_123901457_pjncvz.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666603/InCollage_20260513_123322422_k064go.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666608/InCollage_20260513_122415667_dhvmfc.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666604/InCollage_20260513_125742367_qq6jve.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666593/InCollage_20260513_124826854_mr1uqt.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666593/InCollage_20260513_124609559_vj0ns8.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666597/InCollage_20260513_124255345_ah7oej.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666586/InCollage_20260513_125310559_d2ncgy.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666584/InCollage_20260513_125034406_tnoth1.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778666591/InCollage_20260513_125512053_vkoytx.jpg'],
-                logos: ['https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778656537/1778654790796_e6wgiy.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778656537/1778655130025_neq7gu.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778656538/1778655941235_fhbadb.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778656538/1778655309934_q5h3sl.jpg'],
-                posters: ['https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778687890/3e207a10-4ebc-11f1-8671-0d0c60b1ec57_hosa8u.png','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778687901/02f54ce0-4edf-11f1-b7e2-7d1a1e38f683_wkdbjm.png'],
-                branding: ['https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778688512/1778656906608_q7ekkl.png','https://res.cloudinary.com/datfuxotx/image/upload/v1778688667/1778657055403_tp7ftu.jpg','https://res.cloudinary.com/datfuxotx/image/upload/v1778688667/1778657206860_h45vo6.jpg','https://res.cloudinary.com/datfuxotx/image/upload/v1778688666/1778656989394_ddflck.jpg','https://res.cloudinary.com/datfuxotx/image/upload/q_auto,f_auto/v1778688510/1778657276427_fswuhy.png','https://res.cloudinary.com/datfuxotx/image/upload/v1778688667/1778657145970_cvp8wc.jpg']
+                cloning: ['https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666613/InCollage_20260513_121924997_tp86ie.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666611/InCollage_20260513_125608805_wiv4cr.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666655/InCollage_20260513_124510812_nlzdfz.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666631/InCollage_20260513_122126172_fswgee.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666672/InCollage_20260513_123021610_yegew8.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666681/InCollage_20260513_122923395_tabaye.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666604/InCollage_20260513_125742367_qq6jve.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666607/InCollage_20260513_122756844_w7xzeg.jpg'],
+                editing: ['https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666590/InCollage_20260513_124719161_ksw2kt.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666587/InCollage_20260513_124952807_prs7y9.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666586/InCollage_20260513_125310559_d2ncgy.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666601/InCollage_20260513_125222266_ps9ns0.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666603/InCollage_20260513_123901457_pjncvz.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666603/InCollage_20260513_123322422_k064go.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666608/InCollage_20260513_122415667_dhvmfc.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666604/InCollage_20260513_125742367_qq6jve.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666593/InCollage_20260513_124826854_mr1uqt.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666593/InCollage_20260513_124609559_vj0ns8.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666597/InCollage_20260513_124255345_ah7oej.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666586/InCollage_20260513_125310559_d2ncgy.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666584/InCollage_20260513_125034406_tnoth1.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778666591/InCollage_20260513_125512053_vkoytx.jpg'],
+                logos: ['https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778656537/1778654790796_e6wgiy.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778656537/1778655130025_neq7gu.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778656538/1778655941235_fhbadb.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778656538/1778655309934_q5h3sl.jpg'],
+                posters: ['https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778687890/3e207a10-4ebc-11f1-8671-0d0c60b1ec57_hosa8u.png','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778687901/02f54ce0-4edf-11f1-b7e2-7d1a1e38f683_wkdbjm.png'],
+                branding: ['https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778688512/1778656906608_q7ekkl.png','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_900/v1778688667/1778657055403_tp7ftu.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_900/v1778688667/1778657206860_h45vo6.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_900/v1778688666/1778656989394_ddflck.jpg','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_1200/v1778688510/1778657276427_fswuhy.png','https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_900/v1778688667/1778657145970_cvp8wc.jpg']
             };
     
     const introOverlay = document.getElementById('intro-overlay');
@@ -2180,6 +2194,42 @@
                 const s = sec % 60;
                 if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
                 return `${m}:${String(s).padStart(2,'0')}`;
+            }
+
+            /* Adaptive streaming for Cloudinary videos; any failure falls back to the original file */
+            function rcStream(video, url) {
+                const m = url.match(/^(https:\/\/res\.cloudinary\.com\/[^\/]+\/video\/upload\/)(?:.*?\/)??(v\d+\/.+)\.(?:mp4|mov|webm)$/i);
+                if (!m) { video.src = url; return () => {}; }
+                const hlsUrl = m[1] + 'sp_auto/' + m[2] + '.m3u8';
+                let hls = null, stopped = false;
+                const fallback = () => {
+                    if (stopped) return;
+                    stopped = true;
+                    if (hls) hls.destroy();
+                    const t = video.currentTime;
+                    video.src = url;
+                    video.addEventListener('loadedmetadata', () => { video.currentTime = t; }, { once: true });
+                    video.play().catch(() => {});
+                };
+                if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                    video.addEventListener('error', fallback, { once: true });
+                    video.src = hlsUrl;
+                } else {
+                    const s = document.createElement('script');
+                    s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js';
+                    s.onerror = fallback;
+                    s.onload = () => {
+                        if (stopped) return;
+                        if (!window.Hls || !Hls.isSupported()) return fallback();
+                        hls = new Hls();
+                        hls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) fallback(); });
+                        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+                        hls.loadSource(hlsUrl);
+                        hls.attachMedia(video);
+                    };
+                    document.head.appendChild(s);
+                }
+                return () => { stopped = true; if (hls) hls.destroy(); };
             }
 
             function createCustomPlayer(container, videoId, opts) {
@@ -2309,6 +2359,7 @@
                 });
 
                 function updateProgressUI(current, duration) {
+                    if (player) document.dispatchEvent(new CustomEvent('rc:time', { detail: { id: videoId, time: current, duration: duration, player: player } }));
                     const pct = duration > 0 ? (current / duration) * 100 : 0;
                     progressFill.style.width = pct + '%';
                     progressHandle.style.left = pct + '%';
@@ -2387,7 +2438,7 @@
                     // Direct (non-YouTube) source, e.g. an mp4 hosted on Cloudinary — same controls/UI, native <video> underneath.
                     const videoEl = document.createElement('video');
                     videoEl.id = uid;
-                    videoEl.src = videoId;
+                    const stopStream = rcStream(videoEl, videoId);
                     videoEl.playsInline = true;
                     videoEl.setAttribute('playsinline', '');
                     videoEl.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;background:#000;';
@@ -2403,7 +2454,7 @@
                         getAvailableQualityLevels: () => [],
                         setPlaybackQuality: () => {},
                         setOption: () => {},
-                        destroy: () => { videoEl.pause(); videoEl.src = ''; videoEl.remove(); }
+                        destroy: () => { stopStream(); videoEl.pause(); videoEl.src = ''; videoEl.remove(); }
                     };
 
                     videoEl.addEventListener('loadedmetadata', fitFrame);
@@ -2705,6 +2756,9 @@
                         a.click();
                         a.remove();
                     };
+                } else {
+                    detailDownloadBtn.style.display = 'none';
+                    detailDownloadBtn.onclick = null;
                 }
                 detailHero.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 playDetailWithControls();
@@ -2766,7 +2820,9 @@
 
             detailShareBtn.addEventListener('click', async () => {
                 if (!detailVideoId) return;
-                const url = `${window.location.origin}${window.location.pathname}`;
+                const hasPage = ["0lMemK0xYXs", "6TNqWuYg1vM", "7x9mFk3_-mY", "8knzqlikJyY", "9IBnFFkUweQ", "BzFdGumFfmY", "HFD9dWPfVAg", "MB_WBpRHYYo", "TDTqVoJFW9Y", "_iXl3zyMpnY", "asaUW8weEkM", "bv7I3vQTXHU", "n2oL64ZiYNo", "p8DNNJ3Au-s", "pst3lUBlto8", "sIcTXVVZh_o", "zVvxxJqN4pw"].includes(detailVideoId);
+                const url = hasPage ? new URL(`film-${detailVideoId}.html`, window.location.href).href
+                    : `${window.location.origin}${window.location.pathname}?film=${encodeURIComponent(detailVideoId)}`;
                 const title = detailTitle.textContent || 'Reinblacks Creativz';
                 if (navigator.share) {
                     try { await navigator.share({ title, url }); } catch(e) {}
@@ -3039,28 +3095,7 @@
             updateActiveCatBtn();
         })();
     
-    // Early image loading — fires 300px before card enters view
-const imgObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const img = entry.target;
-            if (img.dataset.src) {
-                img.src = img.dataset.src;
-                img.removeAttribute('data-src');
-            }
-            img.addEventListener('load', () => img.classList.add('loaded'));
-            imgObserver.unobserve(img);
-        }
-    });
-}, { rootMargin: '300px 0px' });
-
-document.querySelectorAll('.poster-card img').forEach(img => {
-    if (img.complete) { img.classList.add('loaded'); return; }
-    img.dataset.src = img.src;
-    img.src = '';
-    imgObserver.observe(img);
-});
-     const countObserver = new IntersectionObserver((entries) => {
+    const countObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if(entry.isIntersecting){
             const el = entry.target;
@@ -3090,7 +3125,7 @@ function requestNotify(btn) {
         btn.innerHTML = '<i class="fas fa-check"></i> Already Notified!';
         new Notification('Reinblacks Creativz', {
             body: "You'll be notified when the episode drops!",
-            icon: 'https://res.cloudinary.com/datfuxotx/image/upload/v1780826300/44f19ab0-6256-11f1-85e8-890799e683b2_unv1vp.png'
+            icon: 'https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_900/v1780826300/44f19ab0-6256-11f1-85e8-890799e683b2_unv1vp.png'
         });
         return;
     }
@@ -3101,7 +3136,7 @@ function requestNotify(btn) {
             btn.innerHTML = '<i class="fas fa-check"></i> Notified!';
             new Notification('Reinblacks Creativz', {
                 body: "You'll be notified when the episode drops!",
-                icon: 'https://res.cloudinary.com/datfuxotx/image/upload/v1780826300/44f19ab0-6256-11f1-85e8-890799e683b2_unv1vp.png'
+                icon: 'https://res.cloudinary.com/datfuxotx/image/upload/f_auto,q_auto,c_limit,w_900/v1780826300/44f19ab0-6256-11f1-85e8-890799e683b2_unv1vp.png'
             });
         } else {
             btn.innerHTML = '<i class="fas fa-bell-slash"></i> Blocked';
@@ -3126,7 +3161,7 @@ function toggleReadMore(id) {
 function openGameModal(src) {
     const modal = document.getElementById('game-modal');
     const frame = document.getElementById('game-modal-frame');
-    frame.src = src;
+    const next = frame.cloneNode(); next.src = src; frame.replaceWith(next);
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
 }
@@ -3134,7 +3169,7 @@ function closeGameModal() {
     const modal = document.getElementById('game-modal');
     const frame = document.getElementById('game-modal-frame');
     modal.classList.remove('active');
-    frame.src = '';
+    const next = frame.cloneNode(); next.src = ''; frame.replaceWith(next);
     document.body.style.overflow = '';
 }
 document.getElementById('game-modal').addEventListener('click', function(e) {
@@ -3142,6 +3177,8 @@ document.getElementById('game-modal').addEventListener('click', function(e) {
 });
 
     </script>
+<script src="watch.js"></script>
+<script src="resume.js"></script>
 <script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
